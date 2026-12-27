@@ -50,15 +50,14 @@
       <section class="bench" data-bench="identity">
         <header class="bench-head">
           <h2>Identity</h2>
-          <p>Register into a tenant, sign in, and read the token chat_api and mcp_server will trust.</p>
+          <p>Register, sign in, and read the token chat_api and mcp_server will trust.</p>
         </header>
         <div class="cols">
           <form class="card" id="register-form">
             <h3>Register</h3>
             <label>Email<input name="email" type="email" required autocomplete="off" placeholder="ada@example.com"></label>
             <label>Password<input name="password" type="password" required value="Str0ng!pass" autocomplete="new-password"></label>
-            <label>Tenant<input name="tenantId" value="acme" required></label>
-            <p class="hint">Tokens carry the tenant as <code>tid</code>. Tools on mcp_server run as this tenant.</p>
+            <p class="hint">New users start in the <code>default</code> tenant, carried in the token as <code>tid</code>. Tools on mcp_server run as this tenant.</p>
             <button type="submit">Register and sign in</button>
           </form>
           <form class="card" id="login-form">
