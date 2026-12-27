@@ -26,10 +26,15 @@ an `AttributeError` somewhere deep.
 Which customer a request acts for, and that nobody acts for one unasked.
 
 The tenant comes from a token claim, `tid` by default (`TENANT_CLAIM`), the one Entra
-ID issues and the one `identity` stamps from each user's `tenant_id` (`default` unless
-set at registration). It is read **only** where a service set `TENANCY_ENABLED=true`: an
-identity provider sends `tid` on every token, and a service that read it without asking
-would start partitioning data it never meant to.
+ID issues and the one `identity` stamps from each user's `tenant_id`. Registration is
+public, so it never takes a tenant from the caller: every new user starts in the shared
+`default` tenant, and assigning a customer is a trusted server-side step this starter
+leaves to you. Do it before turning tenancy on, or everyone still in `default` shares
+data.
+
+The claim is read **only** where a service set `TENANCY_ENABLED=true`: an identity
+provider sends `tid` on every token, and a service that read it without asking would
+start partitioning data it never meant to.
 
 `tenant_id_dependency` gives a route the caller's tenant and refuses a token naming
 none, so a scoped query never runs for nobody. Below the route, `TenantContext` holds

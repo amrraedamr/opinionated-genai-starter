@@ -15,7 +15,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from base.models.definitions.oauth import OAUTH_NONCE_COOKIE
-from base.models.definitions.tenancy import DEFAULT_TENANT_CLAIM
+from base.models.definitions.tenancy import DEFAULT_TENANT, DEFAULT_TENANT_CLAIM
 from base.models.definitions.tokens import TokenType
 from base.services.auth import TokenVerifier
 from identity.models.orm.user import UserDTO
@@ -62,13 +62,15 @@ async def test_a_registered_password_is_stored_hashed(client: TestClient) -> Non
     assert PASSWORD not in user.password_hash
 
 
-def test_a_user_registered_into_a_tenant_logs_in_as_that_tenant(
-    client: TestClient,
+@pytest.mark.parametrize("field", ["tenantId", "tenant_id"])
+def test_a_caller_cannot_register_into_a_tenant_they_name(
+    client: TestClient, field: str
 ) -> None:
-    register(client, tenantId="acme")
+    """Registration is public, so the tenant is never the caller's to choose."""
+    assert register(client, **{field: "acme"}).status_code == 200
     token = login(client).json()["data"]["accessToken"]
     claims = TokenVerifier().decode_local(token, expected_type=TokenType.ACCESS)
-    assert claims[DEFAULT_TENANT_CLAIM] == "acme"
+    assert claims[DEFAULT_TENANT_CLAIM] == DEFAULT_TENANT
 
 
 def test_registering_an_address_twice_is_a_conflict(client: TestClient) -> None:
